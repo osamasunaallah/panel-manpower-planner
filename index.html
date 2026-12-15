@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4PGfdCkUY4J5oPk/vDp8Lvhcqwm2MboU8vicstUvVyE=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; connect-src https://eznuuoiizpgxshzamiib.supabase.co wss://eznuuoiizpgxshzamiib.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yWNl9ROab8s1oSn1IpBTicEiJUgF3WzkKuEneXF/u1M=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; connect-src https://eznuuoiizpgxshzamiib.supabase.co wss://eznuuoiizpgxshzamiib.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1156,9 +1156,11 @@ function workerSpots(i) {
 }
 
 const SIGN_ROW1 = new Set(ROW1);
-function scene(now) {
+// one drawing error must never stop the animation for good
+function scene(now) { try { sceneFrame(now); } catch (e) { console.error(e); last = now; requestAnimationFrame(scene); } }
+function sceneFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clockS += dt;
-  if ($("tab-proj").hidden) { requestAnimationFrame(scene); return; }
+  if ($("tab-proj").hidden || cv.clientWidth < 50) { requestAnimationFrame(scene); return; }   // hidden (sign-in screen, other tab): draw nothing
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth;
   H = Math.round(Math.min(900, Math.max(360, W * 0.41)));
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; }
