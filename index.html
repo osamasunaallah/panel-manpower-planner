@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pvStFvYp/I9XiRCsiff8EkJJWkzLS2G0dpVmxRaNY2c=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; connect-src https://eznuuoiizpgxshzamiib.supabase.co wss://eznuuoiizpgxshzamiib.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h5mlgvhjmDzrsqagE/dkgR/y9Etb3PTQqEKAJKaetW8=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; connect-src https://eznuuoiizpgxshzamiib.supabase.co wss://eznuuoiizpgxshzamiib.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -279,6 +279,8 @@
   .plist td.acts { white-space:nowrap; }
   .plist td.acts button.mv, .btn.blue { background:#2f6fd0; border-color:#2f6fd0; color:#fff; }
   .plist td.acts button.mv:hover, .btn.blue:hover { background:#3d80e6; border-color:#3d80e6; }
+  .plist td.acts button.del { background:#b8323f; border-color:#b8323f; color:#fff; }
+  .plist td.acts button.del:hover { background:#cf3d4b; border-color:#cf3d4b; }
   .ask .mvsel { display:flex; gap:10px; margin:0 0 18px; }
   .ask .mvsel select { flex:1; font:inherit; font-size:15px; color:var(--ink); background:var(--input); border:1px solid var(--field); border-radius:7px; padding:7px 9px; }
   .plist .empty td { color:var(--muted); text-align:center; padding:14px; }
@@ -367,9 +369,6 @@
   .sp[open] > summary .ed { visibility:hidden; }
   .sp .srow, .stg { background:#23282d; }
   .srow { display:flex; gap:16px; align-items:center; flex-wrap:wrap; padding:12px 14px; }
-  .srow .pdel { margin-left:auto; font:inherit; font-size:13px; font-weight:700; border:1px solid #8a3434; border-radius:6px; background:#3a2226; color:#ff8a8a; padding:5px 12px; cursor:pointer; transition:background-color .15s ease-out, transform .12s ease-out; }
-  .srow .pdel:hover { background:#b8323f; border-color:#b8323f; color:#fff; }
-  .srow .pdel:active { transform:scale(.96); }
   .seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--line2); border-radius:8px; overflow:hidden; background:var(--input); }
   .seg button { font:inherit; font-size:14px; font-weight:700; padding:8px 14px; border:0; border-right:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; min-height:40px; transition:background-color .15s, color .15s; }
   .seg button:last-child { border-right:0; }
@@ -1742,8 +1741,7 @@ function renderStatus() {
       `<span class="ed" aria-hidden="true">${canEditProd() ? "Edit" : "View"}</span></summary>` +
       `<div class="srow"><div class="seg main" role="group" aria-label="Main status">` +
       MAIN.map((n, i) => `<button type="button" class="s${i}" data-act="main" data-v="${i}" aria-pressed="${q.status === i}"${dis}>${n}</button>`).join("") + `</div>` +
-      (q.status < 3 ? `<label class="sh"><input type="checkbox" data-act="short"${q.short ? " checked" : ""}${dis}> Material shortage</label>` : "") +
-      (canEditPM() ? `<button type="button" class="pdel" data-pdel="${esc(q.id)}">Delete project</button>` : "") + `</div>` +
+      (q.status < 3 ? `<label class="sh"><input type="checkbox" data-act="short"${q.short ? " checked" : ""}${dis}> Material shortage</label>` : "") + `</div>` +
       (q.status === 1 ? `<div class="stg">` + STAGES.map((n, i) => `<div class="sr${q.stage_short[i] ? " short" : ""}"><b>${n}</b>` +
         `<div class="seg" role="group" aria-label="${n}">` + STG.map((x, v) => `<button type="button" class="v${v}" data-act="stage" data-s="${i}" data-v="${v}" aria-pressed="${q.stages[i] === v}"${dis}>${x}</button>`).join("") + `</div>` +
         `<label class="sh"><input type="checkbox" data-act="sshort" data-s="${i}"${q.stage_short[i] ? " checked" : ""}${dis}> Material shortage</label></div>`).join("") + `</div>` : "") +
@@ -1761,16 +1759,7 @@ async function statusEdit(el, change) {
     if (await saveProj(q, false)) toast("Saved");
   } finally { sBusy = false; }
 }
-$("smList").addEventListener("click", async e => {
-  const d = e.target.closest("button[data-pdel]");
-  if (d) {
-    const p = PROJ.find(x => x.id === d.dataset.pdel);
-    if (!p || !canEditPM() || !(await ask(`Delete ${p.job ? p.job + " " : ""}"${p.name || "Project"}"? This cannot be undone.`, "Delete"))) return;
-    if (editId === p.id) { editId = null; resetForm(); }
-    SP_OPEN.delete(p.id);
-    if (await delProj(p.id)) { toast("Deleted"); renderMonths(); }
-    return;
-  }
+$("smList").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   statusEdit(b, async (q, cur) => {
     const v = +b.dataset.v;
@@ -1905,7 +1894,7 @@ function renderDetail() {
   $("mFreeTxt").textContent = need === Infinity ? "-" : over ? `over by ${fmtHr(need - C)}` : `${fmtHr(C - need)}`;
   const ps = projs(k);
   $("plist").innerHTML = ps.length ? ps.map(p => `<tr><td>${jobHtml(p)}</td><td><b>${esc(p.name || "Project")}</b></td><td>${esc(descr(p.counts))}</td><td class="r">${fmtHr(needMin(p.counts))}</td>` +
-    (canEditPM() ? `<td class="acts"><button type="button" data-edit="${esc(p.id)}">Edit</button> <button type="button" class="mv" data-move="${esc(p.id)}">Change month</button> <button type="button" data-del="${esc(p.id)}">Delete</button></td></tr>` : `<td></td></tr>`)).join("")
+    (canEditPM() ? `<td class="acts"><button type="button" data-edit="${esc(p.id)}">Edit</button> <button type="button" class="mv" data-move="${esc(p.id)}">Change month</button> <button type="button" class="del" data-del="${esc(p.id)}">Delete</button></td></tr>` : `<td></td></tr>`)).join("")
     : `<tr class="empty"><td colspan="5">No projects in this month yet.</td></tr>`;
   // still possible per size
   const rows = []; let fam = "";
