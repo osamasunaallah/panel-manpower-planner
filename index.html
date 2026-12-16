@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yWNl9ROab8s1oSn1IpBTicEiJUgF3WzkKuEneXF/u1M=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; connect-src https://eznuuoiizpgxshzamiib.supabase.co wss://eznuuoiizpgxshzamiib.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rlvnbV/6omN0yw38xe76u3jtkseMCZjXZrqrDua2bLc=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; connect-src https://eznuuoiizpgxshzamiib.supabase.co wss://eznuuoiizpgxshzamiib.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,6 +24,7 @@
   @keyframes drift { to { transform:translate(18px, 18px); } }
   @media (prefers-reduced-motion: reduce) { body::before { animation:none; } }
   [hidden] { display:none !important; }
+  :root { --eo:cubic-bezier(.23,1,.32,1); --eio:cubic-bezier(.77,0,.175,1); }
   .page { margin:0; background:var(--page); padding:0 28px 40px; min-height:100vh; }
   header { display:flex; align-items:center; gap:20px; margin:0 -28px 18px; padding:12px 28px; background:var(--dark); border-bottom:1px solid var(--line); }
   header img { height:50px; display:block; }
@@ -159,7 +160,10 @@
   .mt .mp { font-size:13px; color:var(--muted); margin-top:auto; }
   .mt .mh { font-size:13px; font-weight:700; color:#ff9aa4; line-height:1.25; }
   .mt.now .mn b::after { content:" (now)"; font-weight:400; font-size:12.5px; color:var(--muted); }
-  .mdetail { display:grid; grid-template-columns:1fr 330px; gap:20px; margin-top:20px; align-items:start; }
+  .mdetail { display:grid; grid-template-columns:1fr 330px; gap:20px; margin-top:20px; align-items:stretch; }
+  .mdetail > div { display:flex; flex-direction:column; min-width:0; }
+  #tab-proj .mtop { margin-top:34px; }
+  #tab-proj .smg { margin-top:34px; }
   .mcard { border:1px solid var(--line); background:var(--s1); border-radius:10px; overflow:hidden; }
   .mcard > h3 { margin:0; background:var(--s2); padding:10px 14px; font-size:16px; display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; }
   .mcard > h3 span { font-size:14px; font-weight:400; color:var(--muted); }
@@ -177,7 +181,10 @@
   .plist td.acts button:hover { background:#454d57; }
   .plist .empty td { color:var(--muted); text-align:center; padding:14px; }
   /* add a project: the one green section */
-  .pform { margin-top:16px; border:1px solid var(--acc-line); background:var(--s1); border-radius:10px; overflow:hidden; }
+  .pform { margin-top:16px; border:1px solid var(--acc-line); background:var(--s1); border-radius:10px; overflow:hidden; flex:1; display:flex; flex-direction:column; }
+  .pform .szg { flex:1; grid-auto-rows:1fr; }
+  .pform .szg label { justify-content:center; gap:4px; } .pform .szg label input { margin-top:0; }
+  .pform .pfoot { margin-top:auto; }
   .pform h4 { margin:0; padding:10px 14px; background:var(--acc-soft); color:var(--acc); font-size:16px; border-bottom:1px solid var(--acc-line); }
   .pnr { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); border-bottom:1px solid var(--line); }
   .pnr .pn + .pn { border-left:1px solid var(--line); }
@@ -270,7 +277,7 @@
   .stg { border-top:1px solid var(--line); padding:6px 0; }
   .stg .sr { display:grid; grid-template-columns:200px auto 1fr; gap:14px; align-items:center; padding:5px 14px; }
   /* sign in, toast */
-  .gate { position:relative; overflow:hidden; overflow:clip; min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:16px;
+  .gate { position:fixed; inset:0; z-index:40; transition:opacity .45s var(--eo); overflow:hidden; overflow:clip; display:flex; align-items:center; justify-content:center; padding:16px;
           background:#1d2227; }
   .gate::before { content:""; position:absolute; inset:-30%; pointer-events:none;
                   background:radial-gradient(circle at 30% 35%, rgba(29,138,89,.42), transparent 38%),
@@ -296,8 +303,10 @@
   .gwrap .gbox { background:transparent; border:0; box-shadow:none; border-radius:0; padding:6px 0 0; }
   .gwrap .gbox h2 { color:#fff; font-weight:700; text-shadow:0 1px 6px rgba(0,0,0,.4); }
   .gwrap .gbox label { color:#eef3f6; text-shadow:0 1px 4px rgba(0,0,0,.45); }
-  .gwrap .gbox input { background:rgba(255,255,255,.94); border:1px solid rgba(255,255,255,.7); color:#172532; caret-color:#172532; }
-  .gwrap .gbox input:focus { background:#fff; outline:2px solid #3ddc8f; outline-offset:1px; }
+  .gwrap .gbox input { background:rgba(8,12,16,.42); border:1px solid rgba(255,255,255,.28); color:#fff; caret-color:#fff; transition:border-color .15s ease, background-color .15s ease, opacity .2s ease; }
+  .gwrap .gbox input:focus { background:rgba(8,12,16,.55); border-color:rgba(255,255,255,.45); outline:2px solid #3ddc8f; outline-offset:1px; }
+  .gwrap .gbox input:-webkit-autofill, .gwrap .gbox input:-webkit-autofill:hover, .gwrap .gbox input:-webkit-autofill:focus { -webkit-text-fill-color:#fff; caret-color:#fff; -webkit-box-shadow:0 0 0 60px #1e2b33 inset; transition:background-color 99999s; }
+  .gwrap .gbox input[readonly] { opacity:.65; }
   .gwrap .gbox .btn.primary { background:linear-gradient(180deg, #27a86c, #1b8656); border:1px solid #17774c; box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(29,138,89,.45); }
   .gwrap .gmsg { color:#ffd0d6; text-shadow:0 1px 4px rgba(0,0,0,.6); }
   .logo3d { perspective:800px; margin-bottom:22px; animation:lIn .9s cubic-bezier(.2,.8,.2,1) both, bob 5s ease-in-out 1s infinite; }
@@ -327,9 +336,28 @@
   .gwrap .gbox label { margin-top:10px; }
   @media (max-height:720px) { .tile img { height:68px; } .gtitle { font-size:22px; margin-bottom:8px; } .gwrap { padding:18px 24px 14px; } .gbox .btn { margin-top:14px; } }
   .gbox h2 { margin:0 0 6px; font-size:18px; text-align:center; color:var(--ink); }
-  .gate.out .gwrap { animation:gOut .35s ease-in both; }
-  @keyframes gOut { to { opacity:0; transform:translateY(-12px) scale(.98); } }
-  @media (prefers-reduced-motion: reduce) { .logo3d, .tile img, .gate::before, .gtitle, .fld.miss input, .gwrap, .gwrap::after, .gwrap .gbox, .gate.out .gwrap { animation:none; } .gwrap::after { display:none; } }
+  .gate.out { opacity:0; pointer-events:none; }
+  .gate.out .gwrap { animation:gOut .4s var(--eo) both; }
+  @keyframes gOut { to { opacity:0; transform:translateY(-10px) scale(.97); filter:blur(3px); } }
+  #gGo .bl, #gGo .bw { display:flex; align-items:center; justify-content:center; gap:10px; transition:transform .3s var(--eo), opacity .2s ease, filter .2s ease; }
+  #gGo .bw { position:absolute; inset:0; transform:translateY(110%); opacity:0; }
+  #gGo.busy { cursor:progress; }
+  #gGo.busy .bl { transform:translateY(-110%); opacity:0; filter:blur(2px); }
+  #gGo.busy .bw { transform:none; opacity:1; }
+  #gGo.busy::after { animation:sweep 1.1s var(--eio) infinite; }
+  @keyframes sweep { from { transform:translateX(-120%); } to { transform:translateX(120%); } }
+  .spin { width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin .6s linear infinite; flex:none; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .page.enter > * { animation:appIn .5s var(--eo) both; }
+  .page.enter > :nth-child(2) { animation-delay:.06s; } .page.enter > :nth-child(n+3) { animation-delay:.12s; }
+  @keyframes appIn { from { opacity:0; transform:translateY(12px); } }
+  [role=tabpanel]:not([hidden]) { animation:tabIn .22s var(--eo); }
+  details[open] > :not(summary) { animation:tabIn .2s var(--eo); }
+  @keyframes tabIn { from { opacity:0; transform:translateY(6px); } }
+  .tabs button { transition:background-color .2s ease, color .2s ease, transform .16s var(--eo); }
+  .tabs button:active, .btn:active:not(:disabled), button:active:not(:disabled) { transform:scale(.97); }
+  @media (prefers-reduced-motion: reduce) { .page.enter > *, [role=tabpanel]:not([hidden]), details[open] > :not(summary), #gGo.busy::after { animation:none; } #gGo .bl, #gGo .bw { transition:opacity .2s ease; } #gGo.busy .bl { transform:none; } #gGo .bw { transform:none; }
+  .logo3d, .tile img, .gate::before, .gtitle, .fld.miss input, .gwrap, .gwrap::after, .gwrap .gbox, .gate.out .gwrap { animation:none; } .gwrap::after { display:none; } }
   .gbox label { display:block; font-weight:700; font-size:14px; margin:12px 0 5px; }
   .gbox input { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--field); border-radius:6px; color:var(--ink); }
   .gbox .btn { width:100%; margin-top:18px; padding:10px; font-size:16px; }
@@ -352,7 +380,7 @@
     <h2>Sign in to continue</h2>
     <label for="gUser">User name</label><div class="fld"><input id="gUser" name="username" autocomplete="username" maxlength="80" required aria-describedby="gUserReq"><span class="req" id="gUserReq">Required</span></div>
     <label for="gPass">Password</label><div class="fld"><input id="gPass" name="password" type="password" autocomplete="current-password" maxlength="128" required aria-describedby="gPassReq"><span class="req" id="gPassReq">Required</span></div>
-    <button class="btn primary" type="submit" id="gGo">Sign in</button>
+    <button class="btn primary" type="submit" id="gGo"><span class="bl">Sign in</span><span class="bw" aria-hidden="true"><i class="spin"></i>Signing in</span></button>
     <div class="gmsg" id="gMsg" role="alert"></div>
   </form>
   </div>
@@ -365,9 +393,9 @@
   </header>
   <div class="bar0">
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" id="t-proj" aria-controls="tab-proj" aria-selected="true" data-tab="proj" type="button">Dashboard</button>
+      <button role="tab" id="t-proj" aria-controls="tab-proj" aria-selected="true" data-tab="proj" type="button">Project Management</button>
       <button role="tab" id="t-month" aria-controls="tab-month" aria-selected="false" data-tab="month" type="button">Production</button>
-      <button role="tab" id="t-team" aria-controls="tab-team" aria-selected="false" data-tab="team" type="button">Team &amp; times</button>
+      <button role="tab" id="t-team" aria-controls="tab-team" aria-selected="false" data-tab="team" type="button">Team &amp; Times</button>
     </nav>
     <div class="setbar" id="setbar">
       <label><span>Hours per day</span><input id="hpd" type="number" min="1" max="24" step="0.5" value="8"></label>
@@ -376,7 +404,7 @@
     </div>
   </div>
 
-  <!-- ================= PROJECT ================= -->
+  <!-- ================= PROJECT MANAGEMENT ================= -->
   <section id="tab-proj" role="tabpanel" aria-labelledby="t-proj">
     <section class="ov" aria-label="Project status overview">
       <div class="ovhead">
@@ -392,6 +420,57 @@
       <div id="ovList"></div>
     </section>
 
+
+    <div class="mtop">
+      <h2>Monthly plan</h2>
+      <div class="yr"><button id="yPrev" type="button" aria-label="Previous year">&#8249;</button><b id="yLbl">2027</b><button id="yNext" type="button" aria-label="Next year">&#8250;</button></div>
+    </div>
+    <div class="months" id="months"></div>
+
+    <div class="mdetail">
+      <div>
+        <div class="mcard">
+          <h3><b id="mTitle">-</b><span id="mDays">-</span></h3>
+          <div class="inner">
+            <div class="meter" id="mMeter"><i id="mUsed"></i><i class="add" id="mAdd"></i></div>
+            <div class="msum"><span>Used <b id="mUsedTxt">-</b></span><span>Free <b id="mFreeTxt">-</b></span></div>
+            <table class="plist">
+              <thead><tr><th>JOB No.</th><th>Project</th><th>Panels</th><th class="r">Hours alone</th><th></th></tr></thead>
+              <tbody id="plist"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <form class="pform" id="pform" autocomplete="off">
+          <h4 id="formTitle">Add a project to this month</h4>
+          <div class="pnr"><div class="pn"><label for="fJob">JOB No.</label><input id="fJob" maxlength="30" autocomplete="off"></div>
+          <div class="pn"><label for="fName">Project name</label><input id="fName" maxlength="80" autocomplete="off"></div></div>
+          <div class="szg" id="fSizes"></div>
+          <div class="pfoot"><div class="verdict idle" id="verdict"></div>
+          <div class="acts"><button class="btn" type="button" id="fCancel" hidden>Cancel edit</button><button class="btn primary" type="submit" id="fAdd" disabled>Add to month</button></div></div>
+        </form>
+      </div>
+
+      <aside class="mcard">
+        <h3><b>Still possible this month</b></h3>
+        <div class="inner">
+          <table class="poss"><tbody id="poss"></tbody></table>
+        </div>
+      </aside>
+    </div>
+
+    <section class="smg" aria-label="Project status management">
+      <div class="sec-head"><h2>Project status management</h2><span></span></div>
+      <div class="filters">
+        <input id="sJob" type="search" placeholder="JOB No. or project" aria-label="Search by JOB No. or project" maxlength="30" autocomplete="off">
+        <select id="sMonth" aria-label="Month"></select>
+      </div>
+      <div id="smList"></div>
+    </section>
+  </section>
+
+  <!-- ================= PRODUCTION ================= -->
+  <section id="tab-month" role="tabpanel" aria-labelledby="t-month" hidden>
     <div class="sec-head"><h2>Production line</h2><span></span></div>
     <div class="line">
       <div class="scene"><canvas id="cv" height="540" aria-label="3D factory floor: panels moving between the work stations"></canvas></div>
@@ -443,56 +522,6 @@
         <thead><tr><th>Type</th><th>Sizes used</th><th class="r">Boxes per week</th><th>Limited by</th></tr></thead>
         <tbody id="capRows"></tbody>
       </table>
-    </section>
-  </section>
-
-  <!-- ================= MONTHLY PLAN ================= -->
-  <section id="tab-month" role="tabpanel" aria-labelledby="t-month" hidden>
-    <div class="mtop">
-      <h2>Monthly plan</h2>
-      <div class="yr"><button id="yPrev" type="button" aria-label="Previous year">&#8249;</button><b id="yLbl">2027</b><button id="yNext" type="button" aria-label="Next year">&#8250;</button></div>
-    </div>
-    <div class="months" id="months"></div>
-
-    <div class="mdetail">
-      <div>
-        <div class="mcard">
-          <h3><b id="mTitle">-</b><span id="mDays">-</span></h3>
-          <div class="inner">
-            <div class="meter" id="mMeter"><i id="mUsed"></i><i class="add" id="mAdd"></i></div>
-            <div class="msum"><span>Used <b id="mUsedTxt">-</b></span><span>Free <b id="mFreeTxt">-</b></span></div>
-            <table class="plist">
-              <thead><tr><th>JOB No.</th><th>Project</th><th>Panels</th><th class="r">Hours alone</th><th></th></tr></thead>
-              <tbody id="plist"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <form class="pform" id="pform" autocomplete="off">
-          <h4 id="formTitle">Add a project to this month</h4>
-          <div class="pnr"><div class="pn"><label for="fJob">JOB No.</label><input id="fJob" maxlength="30" autocomplete="off"></div>
-          <div class="pn"><label for="fName">Project name</label><input id="fName" maxlength="80" autocomplete="off"></div></div>
-          <div class="szg" id="fSizes"></div>
-          <div class="pfoot"><div class="verdict idle" id="verdict"></div>
-          <div class="acts"><button class="btn" type="button" id="fCancel" hidden>Cancel edit</button><button class="btn primary" type="submit" id="fAdd" disabled>Add to month</button></div></div>
-        </form>
-      </div>
-
-      <aside class="mcard">
-        <h3><b>Still possible this month</b></h3>
-        <div class="inner">
-          <table class="poss"><tbody id="poss"></tbody></table>
-        </div>
-      </aside>
-    </div>
-
-    <section class="smg" aria-label="Project status management">
-      <div class="sec-head"><h2>Project status management</h2><span></span></div>
-      <div class="filters">
-        <input id="sJob" type="search" placeholder="JOB No. or project" aria-label="Search by JOB No. or project" maxlength="30" autocomplete="off">
-        <select id="sMonth" aria-label="Month"></select>
-      </div>
-      <div id="smList"></div>
     </section>
   </section>
 
@@ -704,8 +733,8 @@ function showTab(name) {
   if (!tb0 || tb0.hidden) name = "proj";
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   ["proj", "month", "team"].forEach(n => $("tab-" + n).hidden = n !== name);
-  if (name === "month") { renderMonths(); renderStatus(); }
-  if (name === "proj") requestAnimationFrame(stagesStrip);
+  if (name === "proj") { renderMonths(); renderStatus(); }
+  if (name === "month") requestAnimationFrame(stagesStrip);
 }
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
 document.querySelector(".tabs").addEventListener("keydown", e => {
@@ -738,7 +767,7 @@ function run() {
   const r1 = rng(12345), t0 = performance.now(); let tries = 0;
   (function improve() {                         // local search: move one panel to another place in the order
     if (me !== job) return;
-    const until = performance.now() + 100;
+    const until = performance.now() + 40;
     while (performance.now() < until && tries < 3000) {
       tries++;
       const o = best.ord.slice(), a = Math.floor(r1() * o.length), b = Math.floor(r1() * o.length);
@@ -758,7 +787,7 @@ function margin(best, hpd, alw, me, dpw) {      // Monte Carlo: run the plan aga
   const r2 = rng(777), ends = [], t0 = performance.now(), rnd = () => tri(r2, VAR_LO, 1, VAR_HI);
   (function more() {
     if (me !== job) return;
-    const until = performance.now() + 100;
+    const until = performance.now() + 40;
     while (performance.now() < until && ends.length < 200) ends.push(simulate(best.ord, hpd, alw, {rnd}).end);
     if (ends.length < 200 && (performance.now() - t0 < 4000 || ends.length < 20)) { setTimeout(more, 0); return; }
     ends.sort((a, b) => a - b);
@@ -1160,7 +1189,7 @@ const SIGN_ROW1 = new Set(ROW1);
 function scene(now) { try { sceneFrame(now); } catch (e) { console.error(e); last = now; requestAnimationFrame(scene); } }
 function sceneFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clockS += dt;
-  if ($("tab-proj").hidden || cv.clientWidth < 50) { requestAnimationFrame(scene); return; }   // hidden (sign-in screen, other tab): draw nothing
+  if (cv.clientWidth < 50) { requestAnimationFrame(scene); return; }   // hidden (sign-in screen, other tab): draw nothing
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth;
   H = Math.round(Math.min(900, Math.max(360, W * 0.41)));
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; }
@@ -1387,7 +1416,7 @@ async function refresh() {
   if (sig !== lastSig) { lastSig = sig; cache.clear(); applyTeam(); renderTeam(); renderTimes(); run(); }
   dataChanged();
 }
-function dataChanged() { renderOverview(); renderStatus(); if (!$("tab-month").hidden) renderMonths(); }
+function dataChanged() { renderOverview(); renderStatus(); if (!$("tab-proj").hidden) renderMonths(); }
 const rowOf = q => ({id: q.id, month: q.month, name: q.name, job: q.job || null, counts: q.counts, status: q.status, short: q.short, stages: q.stages, stage_short: q.stage_short});
 async function saveProj(q, isNew) {
   if (!canEditProj()) { toast("This login can only view.", true); return false; }
@@ -1431,7 +1460,8 @@ async function migrateLocal() {
 // ---- sign in (online only)
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 ["gUser", "gPass"].forEach(id => $(id).addEventListener("input", () => { $(id).parentElement.classList.remove("miss"); $(id).removeAttribute("aria-invalid"); }));
-function showGate(msg) { $("gate").classList.remove("out"); $("app").hidden = true; $("gate").hidden = false; $("gMsg").textContent = msg || ""; $("gUser").focus(); }
+function busyGo(on) { $("gGo").classList.toggle("busy", on); $("gGo").setAttribute("aria-busy", on); ["gUser", "gPass"].forEach(id => $(id).readOnly = on); }
+function showGate(msg) { busyGo(false); $("gate").classList.remove("out"); $("app").hidden = true; $("gate").hidden = false; $("gMsg").textContent = msg || ""; $("gUser").focus(); }
 let fails = 0, waitUntil = 0;
 async function startOnline() {
   if (window.top !== window.self) { document.body.textContent = ""; return; }          // never inside another site's frame
@@ -1447,9 +1477,11 @@ async function enter(user) {
   if (!ROLE_NAME[role]) { ROLE = null; await DB.auth.signOut({scope: "local"}); showGate("This account has no access."); return; }
   ROLE = role;
   await refresh(); await migrateLocal();
-  if (!$("gate").hidden && !calm.matches) { $("gate").classList.add("out"); await new Promise(r => setTimeout(r, 330)); }
-  applyRole(); $("gate").hidden = true; $("gate").classList.remove("out"); $("app").hidden = false;
+  applyRole(); $("app").hidden = false;                       // the app appears under the sign-in screen, which then fades away
+  if (!calm.matches) { $("app").classList.add("enter"); setTimeout(() => $("app").classList.remove("enter"), 900); }
   requestAnimationFrame(stagesStrip);
+  const done = () => { $("gate").hidden = true; $("gate").classList.remove("out"); busyGo(false); $("gPass").value = ""; };
+  if ($("gate").hidden) done(); else if (calm.matches) done(); else { $("gate").classList.add("out"); setTimeout(done, 450); }
   let rT; const remote = () => { clearTimeout(rT); rT = setTimeout(refresh, 400); };
   DB.channel("planner").on("postgres_changes", {event: "*", schema: "public", table: "projects"}, remote)
     .on("postgres_changes", {event: "*", schema: "public", table: "settings"}, remote).subscribe();
@@ -1468,15 +1500,15 @@ $("gateForm").addEventListener("submit", async e => {
     if (empty && !first) first = $(id);
   });
   if (first) { first.focus(); return; }
-  if (!DB) return;
+  if (!DB || $("gGo").classList.contains("busy")) return;
   if (Date.now() < waitUntil) { $("gMsg").textContent = `Too many tries. Wait ${Math.ceil((waitUntil - Date.now()) / 1000)} s.`; return; }
   let u = $("gUser").value.trim().toLowerCase(); const pw = $("gPass").value;
   if (!u || !pw) return;
   if (!u.includes("@")) u += "@" + USER_DOMAIN;
-  $("gGo").disabled = true; $("gMsg").textContent = "";
+  busyGo(true); $("gMsg").textContent = "";
   const {data, error} = await DB.auth.signInWithPassword({email: u, password: pw});
-  $("gPass").value = ""; $("gGo").disabled = false;
   if (error) {
+    busyGo(false); $("gPass").value = ""; $("gPass").focus();
     fails++; if (fails >= 5) { waitUntil = Date.now() + 30000 * (fails - 4); }
     $("gMsg").textContent = /fetch|network/i.test(error.message || "") ? "Cannot reach the server. Check the internet." : "Wrong user name or password.";
     return;
@@ -1484,7 +1516,8 @@ $("gateForm").addEventListener("submit", async e => {
   fails = 0; await enter(data.user);
 });
 function applyRole() {
-  const allowed = {proj: !!ROLE, month: canEditProj(), team: canEditProj()};
+  const allowed = {proj: !!ROLE, month: !!ROLE, team: canEditProj()};
+  $("pform").hidden = !canEditProj();
   document.querySelectorAll(".tabs button").forEach(b => { b.hidden = !allowed[b.dataset.tab]; });
   $("resetTimes").hidden = !canEditTimes();
   if (ONLINE && USER) {
@@ -1832,7 +1865,7 @@ function renderTeam() {
   }).join("");
 }
 let tAll;
-function changed() { clearTimeout(tAll); tAll = setTimeout(() => { run(); if (!$("tab-month").hidden) renderMonths(); }, 150); }
+function changed() { clearTimeout(tAll); tAll = setTimeout(() => { run(); if (!$("tab-proj").hidden) renderMonths(); }, 150); }
 function teamChanged() { if (!canEditTeam()) return; applyTeam(true); renderTeam(); changed(); }
 $("cards").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.type === "submit") return;
